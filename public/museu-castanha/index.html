@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<base href="/museu-castanha/">
+<title>Museu da Castanha · Exposição 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Libre+Bodoni:ital,wght@0,600;1,500&family=Courier+Prime:wght@700&display=swap">
+<style>
+  /* Sala escura e quente, como a exposição: papel envelhecido, tinta castanha, vermelho das datas, ouro dos filetes.
+     Ecrã inteiro para o 3D; um cartão em baixo com o ponto de vista atual e a visita guiada. */
+  :root {
+    --sala: #17110c; --papel: #f1e6d0; --papel-2: #e4d4b4; --tinta: #2b1a10;
+    --vermelho: #9a1d1d; --ouro: #b08850; --vidro: rgba(23, 17, 12, .78);
+    --f-titulo: "Libre Bodoni", "Bodoni 72", Didot, Georgia, serif;
+    --f-texto: "Libre Baskerville", Baskerville, Georgia, serif;
+    --f-data: "Courier Prime", "American Typewriter", "Courier New", monospace;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--sala); color: var(--papel); font: 15px/1.45 var(--f-texto); overflow: hidden;
+    -webkit-tap-highlight-color: transparent; }
+  #cena { position: fixed; inset: 0; touch-action: none; }
+  #cena canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  .topo { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(var(--sala), rgba(23, 17, 12, 0)); pointer-events: none; }
+  .topo h1 { margin: 0; font: italic 500 clamp(17px, 2.4vw, 23px)/1.15 var(--f-titulo); text-wrap: balance; }
+  .topo h1 small { display: block; font: 700 10.5px/1.4 var(--f-data); letter-spacing: .14em; text-transform: uppercase; color: var(--ouro); font-style: normal; }
+
+  .painel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; gap: 10px; justify-items: center;
+    padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 10px) max(12px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(rgba(23, 17, 12, 0), var(--sala) 42%); }
+  .cartao { width: min(640px, 100%); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+    background: var(--papel); color: var(--tinta); border-radius: 6px; padding: 10px 10px 10px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45); border-top: 3px solid var(--vermelho); }
+  .cartao .txt { min-width: 0; }
+  .cartao .rotulo { font: 700 11px/1.3 var(--f-data); letter-spacing: .1em; text-transform: uppercase; color: var(--vermelho); }
+  .cartao h2 { margin: 2px 0 1px; font: italic 500 clamp(18px, 2.6vw, 22px)/1.15 var(--f-titulo); text-wrap: balance; }
+  .cartao .meta { font-size: 12.5px; color: #5b4532; }
+  .seta { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ouro); background: transparent; color: var(--vermelho);
+    font: 700 20px/1 var(--f-texto); cursor: pointer; display: grid; place-items: center; }
+  .seta:hover { background: var(--papel-2); }
+  .ler { grid-column: 1 / -1; justify-self: stretch; min-height: 44px; border: 0; border-radius: 4px; background: var(--vermelho); color: var(--papel);
+    font: 700 13px/1 var(--f-data); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .ler:hover { filter: brightness(1.12); }
+  .paragens { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 2px 2px 4px; scrollbar-width: none; }
+  .paragens::-webkit-scrollbar { display: none; }
+  .paragens button { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid rgba(176, 136, 80, .6);
+    background: rgba(23, 17, 12, .6); color: var(--papel); font: 700 11.5px/1 var(--f-data); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .paragens button[aria-current="true"] { background: var(--papel); color: var(--vermelho); border-color: var(--papel); }
+  .rodape { font-size: 11px; color: rgba(241, 230, 208, .6); }
+  .rodape a { color: var(--papel); }
+  button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+
+  .dica { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; max-width: min(320px, calc(100% - 32px));
+    padding: 12px 16px; border-radius: 6px; background: var(--vidro); text-align: center; font-size: 14px; pointer-events: none;
+    transition: opacity .6s; }
+  .dica.saiu { opacity: 0; }
+  .carregar { position: fixed; inset: 0; z-index: 8; display: grid; place-content: center; gap: 14px; justify-items: center; background: var(--sala); text-align: center;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .carregar p { margin: 0; font: italic 500 20px/1.3 var(--f-titulo); }
+  .barra { width: min(260px, 70vw); height: 3px; background: rgba(241, 230, 208, .15); border-radius: 2px; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--ouro); transition: width .2s; }
+  .carregar small { font: 700 11px var(--f-data); letter-spacing: .12em; color: var(--ouro); }
+
+  /* leitura da parede em grande */
+  .leitura { position: fixed; inset: 0; z-index: 10; background: #0e0a07; display: grid; grid-template-rows: auto 1fr auto; }
+  .leitura header { display: flex; align-items: center; gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+  .leitura header h3 { margin: 0 auto 0 0; min-width: 0; font: italic 500 18px/1.2 var(--f-titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .leitura header button, .leitura footer button { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid rgba(176, 136, 80, .6);
+    background: transparent; color: var(--papel); font: 700 13px/1 var(--f-data); cursor: pointer; }
+  .leitura header .fechar { background: var(--papel); color: var(--vermelho); border-color: var(--papel); }
+  .palco { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+  .palco.agarrar { cursor: grabbing; }
+  .palco img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; }
+  .leitura footer { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: rgba(241, 230, 208, .65); align-items: center; flex-wrap: wrap; text-align: center;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(12px, env(safe-area-inset-left, 0px)); }
+
+  @media (max-width: 560px) {
+    .cartao { padding: 8px 8px 8px 12px; }
+    .cartao .meta { display: none; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .painel { padding-top: 4px; }
+    .cartao { width: min(560px, 100%); padding-block: 6px; }
+    .cartao h2 { font-size: 16px; }
+    .cartao .meta, .rodape { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dica, .barra i { transition: none; } }
+</style>
+<style>html,body{margin:0;height:100%}</style>
+</head>
+<body>
+
+
+<div id="cena" aria-label="Modelo 3D da sala com a exposição"></div>
+
+<div class="topo">
+  <h1><small>Museu Etnográfico da Castanha</small>Exposição dos 20 anos</h1>
+</div>
+
+<p class="dica" id="dica">Arraste para olhar à volta. Toque numa parede para se aproximar.</p>
+
+<div class="painel">
+  <div class="cartao" aria-live="polite">
+    <button class="seta" id="ant" type="button" aria-label="Ponto de vista anterior">‹</button>
+    <div class="txt">
+      <div class="rotulo" id="rotulo"></div>
+      <h2 id="titulo"></h2>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="seta" id="seg" type="button" aria-label="Ponto de vista seguinte">›</button>
+    <button class="ler" id="ler" type="button" hidden>Ler a parede em grande</button>
+  </div>
+  <nav class="paragens" id="paragens" aria-label="Pontos de vista"></nav>
+  <div class="rodape">Powered by <a href="https://atstudio.pt" target="_blank" rel="noopener">ATS Studio</a></div>
+</div>
+
+<div class="carregar" id="carregar" role="status">
+  <p>A preparar a sala…</p>
+  <div class="barra"><i id="progresso"></i></div>
+  <small id="pct">0%</small>
+</div>
+
+<div class="leitura" id="leitura" hidden role="dialog" aria-modal="true" aria-labelledby="leituraTitulo">
+  <header>
+    <h3 id="leituraTitulo"></h3>
+    <button type="button" id="menos" aria-label="Afastar">−</button>
+    <button type="button" id="mais" aria-label="Aproximar">+</button>
+    <button type="button" class="fechar" id="fechar">Fechar</button>
+  </header>
+  <div class="palco" id="palco"><img id="imgParede" alt=""></div>
+  <footer><span>Arraste para percorrer · dois dedos ou roda para aproximar · toque duplo para ampliar</span><button type="button" id="ajustar">Ver inteira</button></footer>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// medidas do modelo (iguais às do script do Blender). Pontos escritos como no Blender, com X a contar da esquerda
+// de quem olha do patamar para o fundo; g() passa-os para o glTF (Y para cima, Z = −Y do Blender).
+const W = 4.25, L = 6.15, UP = 1.0, LP = 4.25;
+const g = ([x, y, z]) => new THREE.Vector3(W - x, z, -y);
+
+const PAREDES = {
+  '1': { nome: 'Antes do museu', onde: 'Patamar · parede esquerda', medida: '4,0 × 2,0 m', img: 'paredes/parede_01.jpg' },
+  '2': { nome: 'Inauguração e primeiros anos', onde: 'Sala principal · à esquerda', medida: '6,0 × 2,0 m', img: 'paredes/parede_02.jpg' },
+  '3': { nome: 'Exposições de 2011 a 2022', onde: 'Sala principal · ao fundo', medida: '4,1 × 2,0 m', img: 'paredes/parede_03.jpg' },
+  '4': { nome: 'De 2022 a 2026', onde: 'Sala principal · à direita', medida: '6,0 × 2,0 m', img: 'paredes/parede_04.jpg' },
+};
+const PARAGENS = [
+  { id: 'patamar', chip: 'Vista geral', rotulo: 'Do patamar', titulo: 'A sala principal', meta: 'Paredes 2, 3 e 4 à volta da sala', pos: [W * .30, L + 1.10, UP + 1.70], alvo: [W * .52, 0, .85] },
+  { id: 'parede-1', chip: 'Parede 1', parede: '1', pos: [W - .45, L + LP - .35, UP + 1.62], alvo: [0, L + 2.1, UP + 1.10] },
+  { id: 'parede-2', chip: 'Parede 2', parede: '2', pos: [2.30, 5.80, 1.62], alvo: [0, 2.6, 1.10] },
+  { id: 'parede-3', chip: 'Parede 3', parede: '3', pos: [W / 2, 3.9, 1.55], alvo: [W / 2, 0, 1.10] },
+  { id: 'parede-4', chip: 'Parede 4', parede: '4', pos: [0.95, 5.80, 1.62], alvo: [W, 2.6, 1.10] },
+  { id: 'fundo', chip: 'Do fundo', rotulo: 'Do fundo da sala', titulo: 'Escadas e patamar', meta: 'A escada do meio sobe ao patamar e à parede 1', pos: [W * .50, .55, 1.60], alvo: [W * .48, L + 2.0, 1.65] },
+];
+
+const el = (id) => document.getElementById(id);
+const cena = el('cena');
+const telemovel = matchMedia('(pointer: coarse)').matches;
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, telemovel ? 1.6 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+cena.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#17110c');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+scene.add(new THREE.HemisphereLight('#fff0dc', '#6b4a2b', 0.9));
+for (const p of [[W / 2, 1.4, 3.0], [W / 2, 4.4, 3.0], [W / 2, L + 2.0, UP + 2.3]]) {
+  const luz = new THREE.PointLight('#ffd8ae', 7, 8, 1.7); luz.position.copy(g(p)); scene.add(luz);
+}
+
+const camera = new THREE.PerspectiveCamera(60, 1, .03, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .09;
+controls.rotateSpeed = telemovel ? .55 : .7; controls.zoomSpeed = .8; controls.panSpeed = .7;
+controls.minDistance = .4; controls.maxDistance = 9;
+controls.maxPolarAngle = Math.PI * .92;
+
+function ajustarTamanho() {
+  const w = cena.clientWidth, h = cena.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = camera.aspect < 0.8 ? 78 : camera.aspect < 1.2 ? 68 : 58;   // telemóvel na vertical: mais campo de visão
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', ajustarTamanho); ajustarTamanho();
+
+// limites: a câmara fica dentro da sala e do patamar
+const A = g([W - .3, L + LP - .3, .45]), B = g([.3, .3, 3.5]);
+const LIM = { x: [Math.min(A.x, B.x), Math.max(A.x, B.x)], y: [.45, 3.5], z: [Math.min(A.z, B.z), Math.max(A.z, B.z)] };
+const prender = (v) => v.set(THREE.MathUtils.clamp(v.x, ...LIM.x), THREE.MathUtils.clamp(v.y, ...LIM.y), THREE.MathUtils.clamp(v.z, ...LIM.z));
+
+// no telemóvel na vertical a parede não cabe: a câmara recua na mesma direção, sem sair da sala ou do patamar
+function posicao(p) {
+  if (!p.parede || camera.aspect >= 0.8) return g(p.pos);
+  const [px, py, pz] = p.pos, [ax, ay, az] = p.alvo, f = 1.5;
+  let x = ax + (px - ax) * f, y = ay + (py - ay) * f, z = pz;
+  if (py < L) { y = Math.min(y, L - .35); if (y > 4.3) x = Math.min(x, 2.85); }   // não passar para lá do corrimão da escada
+  else y = Math.min(y, L + LP - .3);
+  x = Math.min(Math.max(x, .3), W - .3); y = Math.max(y, .3);
+  return g([x, y, z]);
+}
+
+// voo suave entre pontos de vista
+let voo = null;
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function voar(pos, alvo) {
+  if (reduzido) { camera.position.copy(pos); controls.target.copy(alvo); return; }
+  voo = { t: 0, p0: camera.position.clone(), p1: pos, a0: controls.target.clone(), a1: alvo };
+}
+
+// cartão e visita guiada
+let atual = 0, paredeAtiva = null, foco = null;
+const paragensEl = el('paragens');
+PARAGENS.forEach((p, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = p.chip;
+  b.addEventListener('click', () => irPara(i)); paragensEl.append(b);
+});
+function mostrarCartao(p) {
+  const par = p.parede && PAREDES[p.parede];
+  el('rotulo').textContent = par ? `Parede ${p.parede} · ${par.onde}` : p.rotulo;
+  el('titulo').textContent = par ? par.nome : p.titulo;
+  el('meta').textContent = par ? par.medida : p.meta;
+  paredeAtiva = p.parede || null; foco = null;
+  el('ler').hidden = !paredeAtiva;
+}
+function irPara(i, semVoo) {
+  atual = (i + PARAGENS.length) % PARAGENS.length;
+  const p = PARAGENS[atual];
+  mostrarCartao(p);
+  paragensEl.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === atual));
+  paragensEl.children[atual].scrollIntoView({ block: 'nearest', inline: 'center', behavior: semVoo ? 'auto' : 'smooth' });
+  const pos = posicao(p);
+  if (semVoo) { camera.position.copy(pos); controls.target.copy(g(p.alvo)); } else voar(pos, g(p.alvo));
+  if (location.hash.slice(1) !== p.id) history.replaceState(null, '', location.pathname + '#' + p.id);
+}
+el('ant').addEventListener('click', () => irPara(atual - 1));
+el('seg').addEventListener('click', () => irPara(atual + 1));
+addEventListener('hashchange', () => { const i = PARAGENS.findIndex((p) => p.id === location.hash.slice(1)); if (i >= 0 && i !== atual) irPara(i); });
+
+// tocar numa parede: aproxima a câmara e guarda o ponto para a leitura em grande
+const placas = [];
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
+let toque = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; esconderDica(); });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!toque || Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8 || performance.now() - toque.t > 450) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(placas, false)[0];
+  if (!hit || !hit.face) return;
+  const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+  const pos = prender(hit.point.clone().addScaledVector(n, telemovel && camera.aspect < 1 ? 1.5 : 2.0));
+  pos.y = THREE.MathUtils.clamp(hit.point.y + .15, LIM.y[0], LIM.y[1]);
+  voar(pos, hit.point.clone());
+  mostrarCartao({ parede: hit.object.userData.parede });
+  paragensEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', 'false'));
+  foco = hit.uv ? { u: hit.uv.x, v: hit.uv.y } : null;
+});
+
+// leitura em grande: imagem da parede em alta resolução, com zoom e arrasto (rato, roda, pinça, toque duplo)
+const palco = el('palco'), img = el('imgParede');
+const vista = { s: 1, x: 0, y: 0, min: 1 }; const dedos = new Map(); let pinca = null, ultimoToque = 0;
+function aplicar() { img.style.transform = `translate(${vista.x}px, ${vista.y}px) scale(${vista.s})`; }
+function limitar() {
+  const pw = palco.clientWidth, ph = palco.clientHeight, iw = img.naturalWidth * vista.s, ih = img.naturalHeight * vista.s;
+  vista.x = iw <= pw ? (pw - iw) / 2 : THREE.MathUtils.clamp(vista.x, pw - iw, 0);
+  vista.y = ih <= ph ? (ph - ih) / 2 : THREE.MathUtils.clamp(vista.y, ph - ih, 0);
+}
+function zoomEm(cx, cy, fator) {
+  const s = THREE.MathUtils.clamp(vista.s * fator, vista.min, vista.min * 14);
+  vista.x = cx - (cx - vista.x) * (s / vista.s); vista.y = cy - (cy - vista.y) * (s / vista.s); vista.s = s; limitar(); aplicar();
+}
+function ajustar() { vista.min = Math.min(palco.clientWidth / img.naturalWidth, palco.clientHeight / img.naturalHeight); vista.s = vista.min; limitar(); aplicar(); }
+function abrirLeitura() {
+  if (!paredeAtiva) return;
+  const par = PAREDES[paredeAtiva];
+  el('leituraTitulo').textContent = `Parede ${paredeAtiva} · ${par.nome}`;
+  el('leitura').hidden = false;
+  const iniciar = () => {
+    ajustar();
+    // começa com a parede à altura do ecrã; se foi tocada num ponto, centrada nesse ponto
+    vista.s = Math.max(vista.min, palco.clientHeight / img.naturalHeight);
+    const u = foco ? foco.u : 0.1, v = foco ? foco.v : 0.5;
+    vista.x = palco.clientWidth / 2 - u * img.naturalWidth * vista.s;
+    vista.y = palco.clientHeight / 2 - v * img.naturalHeight * vista.s;
+    limitar(); aplicar();
+  };
+  if (img.getAttribute('src') !== par.img) { img.onload = iniciar; img.src = par.img; img.alt = `Parede ${paredeAtiva}: ${par.nome}`; }
+  else iniciar();
+  el('fechar').focus();
+}
+function fecharLeitura() { el('leitura').hidden = true; el('ler').focus(); }
+el('ler').addEventListener('click', abrirLeitura);
+el('fechar').addEventListener('click', fecharLeitura);
+el('ajustar').addEventListener('click', ajustar);
+el('mais').addEventListener('click', () => zoomEm(palco.clientWidth / 2, palco.clientHeight / 2, 1.6));
+el('menos').addEventListener('click', () => zoomEm(palco.clientWidth / 2, palco.clientHeight / 2, 1 / 1.6));
+addEventListener('keydown', (e) => {
+  if (!el('leitura').hidden) { if (e.key === 'Escape') fecharLeitura(); return; }
+  if (e.key === 'ArrowRight') irPara(atual + 1); else if (e.key === 'ArrowLeft') irPara(atual - 1);
+});
+palco.addEventListener('wheel', (e) => { e.preventDefault(); const r = palco.getBoundingClientRect(); zoomEm(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * .0015)); }, { passive: false });
+palco.addEventListener('pointerdown', (e) => {
+  palco.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); palco.classList.add('agarrar');
+  const agora = performance.now();
+  if (dedos.size === 1 && agora - ultimoToque < 300) { const r = palco.getBoundingClientRect(); zoomEm(e.clientX - r.left, e.clientY - r.top, 2.2); }
+  ultimoToque = agora;
+  if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+});
+palco.addEventListener('pointermove', (e) => {
+  if (!dedos.has(e.pointerId)) return;
+  const antes = dedos.get(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dedos.size === 2 && pinca) {
+    const [a, b] = [...dedos.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const r = palco.getBoundingClientRect();
+    zoomEm((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinca.d); pinca.d = d;
+  } else if (dedos.size === 1) { vista.x += e.clientX - antes.x; vista.y += e.clientY - antes.y; limitar(); aplicar(); }
+});
+const soltar = (e) => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (!dedos.size) palco.classList.remove('agarrar'); };
+palco.addEventListener('pointerup', soltar); palco.addEventListener('pointercancel', soltar);
+addEventListener('resize', () => { if (!el('leitura').hidden) { const c = vista.s / vista.min; ajustar(); zoomEm(palco.clientWidth / 2, palco.clientHeight / 2, c); } });
+
+// dica inicial
+let dicaFora = false;
+function esconderDica() { if (dicaFora) return; dicaFora = true; el('dica').classList.add('saiu'); }
+setTimeout(esconderDica, 6000);
+
+// modelo
+// o .glb vai como texto base64: as páginas publicadas só servem .txt/.json/imagens, e a CSP pode bloquear fetch de data:
+const MODELO_B64 = 10249128;
+function erroModelo() { el('carregar').querySelector('p').textContent = 'Não foi possível carregar o modelo. Recarregue a página.'; }
+async function lerModelo() {
+  const r = await fetch('museu_castanha.glb.txt');
+  if (!r.ok) throw new Error(r.status);
+  const leitor = r.body.getReader(); const partes = []; let n = 0;
+  for (;;) {
+    const { done, value } = await leitor.read(); if (done) break;
+    partes.push(value); n += value.length;
+    const p = Math.min(99, Math.round(n / MODELO_B64 * 100)); el('progresso').style.width = p + '%'; el('pct').textContent = p + '%';
+  }
+  const txt = new TextDecoder().decode(await new Blob(partes).arrayBuffer());
+  const bin = atob(txt.trim()); const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+lerModelo().then((buf) => new GLTFLoader().parse(buf, '', (gltf) => {
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), telemovel ? 4 : 8);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.map) m.map.anisotropy = maxAniso;
+    if (m.normalMap) m.normalMap = null;                         // o relevo da pedra escurece-a no browser
+    if (m.metalness > .3) { m.metalness = .35; m.roughness = Math.max(m.roughness, .4); }
+    if (/Vidro/.test(m.name)) { m.transparent = true; m.opacity = .18; }
+    m.needsUpdate = true;
+    const nome = o.parent && /^Parede \d/.test(o.parent.name) ? o.parent.name : o.name;
+    const num = /^Parede (\d)/.exec(nome);
+    if (num && /impressao/.test(m.name)) { o.userData.parede = num[1]; placas.push(o); }
+  });
+  scene.add(gltf.scene);
+  el('carregar').hidden = true;
+  const i = PARAGENS.findIndex((p) => p.id === location.hash.slice(1));
+  irPara(i >= 0 ? i : 0, true);
+}, erroModelo)).catch(erroModelo);
+
+const suave = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+renderer.setAnimationLoop(() => {
+  if (voo) {
+    voo.t = Math.min(1, voo.t + .02); const k = suave(voo.t);
+    camera.position.lerpVectors(voo.p0, voo.p1, k); controls.target.lerpVectors(voo.a0, voo.a1, k);
+    if (voo.t >= 1) voo = null;
+  }
+  controls.update(); prender(camera.position);
+  renderer.render(scene, camera);
+});
+</script>
+
+</body>
+</html>

@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/u/script.js", destination: "https://umami.atstudio.pt/script.js" },
       { source: "/u/api/send", destination: "https://umami.atstudio.pt/api/send" },
+      // visualizador 3D estático (public/museu-castanha) num endereço limpo
+      { source: "/museu-castanha", destination: "/museu-castanha/index.html" },
     ];
   },
   async headers() {
