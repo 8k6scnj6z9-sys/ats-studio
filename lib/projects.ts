@@ -19,7 +19,7 @@ export type Project = {
     caption: { pt: string; en: string };
   }>;
   projectUrl?: string;
-  projectKind?: "concept" | "product";
+  projectKind?: "concept" | "product" | "client";
   metrics?: Array<{ value: string; label: { pt: string; en: string } }>;
   features?: { pt: ProjectFeature[]; en: ProjectFeature[] };
   stack?: string[];

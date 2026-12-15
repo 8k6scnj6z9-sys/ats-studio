@@ -29,7 +29,11 @@ export async function generateMetadata(
   const tagline = project.tagline[typedLocale];
   const url = `https://atstudio.pt/${typedLocale}/work/${project.slug}`;
   const suffix =
-    project.projectKind === "product"
+    project.projectKind === "client"
+      ? typedLocale === "pt"
+        ? "Projeto realizado pela ATS Studio"
+        : "Client project by ATS Studio"
+      : project.projectKind === "product"
       ? typedLocale === "pt"
         ? "Produto digital da ATS Studio"
         : "Digital product by ATS Studio"
@@ -147,6 +151,7 @@ export default async function ProjectPage(
   }
 
   const idx = projects.findIndex((p) => p.slug === project.slug);
+  const isClient = project.projectKind === "client";
   const next = projects.length > 1
     ? projects[(idx + 1) % projects.length]
     : undefined;
@@ -195,7 +200,9 @@ export default async function ProjectPage(
                     rel="noreferrer"
                     className="mt-8 inline-flex items-center gap-3 border border-line px-5 py-3 text-sm text-paper transition-colors hover:border-flame hover:text-flame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame focus-visible:ring-offset-4 focus-visible:ring-offset-ink"
                   >
-                    {locale === "pt" ? `Visitar o ${project.name}` : `Visit ${project.name}`}
+                    {isClient
+                      ? locale === "pt" ? "Explorar o modelo 3D" : "Explore the 3D model"
+                      : locale === "pt" ? `Visitar o ${project.name}` : `Visit ${project.name}`}
                     <span aria-hidden>↗</span>
                   </a>
                 </ScrollReveal>
@@ -231,7 +238,9 @@ export default async function ProjectPage(
                   id="project-gallery-title"
                   className="font-display text-4xl md:text-6xl"
                 >
-                  {locale === "pt" ? "A plataforma em detalhe." : "The platform in detail."}
+                  {isClient
+                    ? locale === "pt" ? "O projeto em detalhe." : "The project in detail."
+                    : locale === "pt" ? "A plataforma em detalhe." : "The platform in detail."}
                 </h2>
               </ScrollReveal>
               <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -265,7 +274,9 @@ export default async function ProjectPage(
             <section className="mt-16 md:mt-24" aria-labelledby="project-features-title">
               <ScrollReveal>
                 <h2 id="project-features-title" className="font-display text-4xl md:text-6xl">
-                  {locale === "pt" ? "O que construímos." : "What we built."}
+                  {isClient
+                    ? locale === "pt" ? "O que entregámos." : "What we delivered."
+                    : locale === "pt" ? "O que construímos." : "What we built."}
                 </h2>
               </ScrollReveal>
               <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
@@ -386,10 +397,16 @@ export default async function ProjectPage(
           <section className="mt-20 md:mt-28 rounded-xl border border-line bg-ash p-8 md:p-14" aria-labelledby="project-cta-title">
             <p className="h-eyebrow">{locale === "pt" ? "Próximo projeto" : "Next project"}</p>
             <h2 id="project-cta-title" className="mt-4 font-display text-4xl md:text-6xl text-balance max-w-3xl">
-              {locale === "pt" ? "Tens uma ideia para uma plataforma assim?" : "Have an idea for a platform like this?"}
+              {isClient
+                ? locale === "pt" ? "Tens um projeto assim em mente?" : "Have a project like this in mind?"
+                : locale === "pt" ? "Tens uma ideia para uma plataforma assim?" : "Have an idea for a platform like this?"}
             </h2>
             <p className="mt-5 max-w-2xl text-paper/70">
-              {locale === "pt"
+              {isClient
+                ? locale === "pt"
+                  ? "Do design gráfico e da impressão ao 3D e ao digital, tratamos do projeto de ponta a ponta. Conta-nos o que precisas e respondemos com próximos passos em dias úteis."
+                  : "From graphic design and print to 3D and digital, we handle the whole project end to end. Tell us what you need and we reply with next steps within business days."
+                : locale === "pt"
                 ? "Desenhamos, desenvolvemos e alojamos produtos digitais completos, do primeiro esboço à operação diária. Conta-nos o que queres construir e respondemos com próximos passos em dias úteis."
                 : "We design, build and host complete digital products, from the first sketch to day-to-day operation. Tell us what you want to build and we reply with next steps within business days."}
             </p>

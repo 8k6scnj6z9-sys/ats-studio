@@ -108,7 +108,7 @@ export const entryTypes = {
 
 export type EntryType = keyof typeof entryTypes;
 
-export const enums: Record<string, string[]> = { projectKind: ["", "concept", "product"] };
+export const enums: Record<string, string[]> = { projectKind: ["", "concept", "product", "client"] };
 
 export const fieldLabels: Record<string, string> = {
   slug: "Slug (URL)", name: "Nome", year: "Ano", tagline: "Frase curta", description: "Descrição",

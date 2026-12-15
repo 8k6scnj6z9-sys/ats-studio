@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const typedLocale = locale as Locale;
   const pt = typedLocale === "pt";
   return renderOg({
-    eyebrow: project.projectKind === "product" ? "Case study" : pt ? "Estudo conceptual" : "Concept study",
+    eyebrow: project.projectKind && project.projectKind !== "concept" ? "Case study" : pt ? "Estudo conceptual" : "Concept study",
     title: project.name,
     subtitle: project.tagline[typedLocale],
     footer: `atstudio.pt/${typedLocale}/work/${project.slug}`,
