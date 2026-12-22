@@ -4,7 +4,7 @@ import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/sections/Footer";
 import RelatedResources from "@/components/resources/RelatedResources";
 import ResourceArticle from "@/components/resources/ResourceArticle";
-import { company } from "@/lib/site-content";
+import { company, shareImage } from "@/lib/site-content";
 import { getDictionary, hasLocale, locales, type Locale } from "@/lib/i18n";
 import {
   getRelatedResources,
@@ -45,13 +45,13 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title: content.seoTitle,
       description: content.seoDescription,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [shareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
       title: content.seoTitle,
       description: content.seoDescription,
-      images: ["/og-image.png"],
+      images: [shareImage(locale).url],
     },
   };
 }

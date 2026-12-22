@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/sections/Footer";
 import { getDictionary, hasLocale, locales, type Locale } from "@/lib/i18n";
-import { trustContent } from "@/lib/site-content";
+import { trustContent, shareImage } from "@/lib/site-content";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -40,7 +40,7 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title,
       description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [shareImage(locale)],
     },
   };
 }

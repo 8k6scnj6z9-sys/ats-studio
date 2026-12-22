@@ -7,7 +7,7 @@ import Footer from "@/components/sections/Footer";
 import TrustSignals from "@/components/sections/TrustSignals";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { getDictionary, hasLocale, locales, type Locale } from "@/lib/i18n";
-import { aboutPageContent, company } from "@/lib/site-content";
+import { aboutPageContent, company, shareImage } from "@/lib/site-content";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -36,7 +36,7 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title: `${content.title} - ATS Studio`,
       description: content.description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [shareImage(locale)],
     },
   };
 }

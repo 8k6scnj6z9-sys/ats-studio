@@ -7,7 +7,7 @@ import ResourceCard from "@/components/resources/ResourceCard";
 import ResourceCTA from "@/components/resources/ResourceCTA";
 import ResourceHero from "@/components/resources/ResourceHero";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { company } from "@/lib/site-content";
+import { company, shareImage } from "@/lib/site-content";
 import { getDictionary, hasLocale, locales, type Locale } from "@/lib/i18n";
 import { getResources } from "@/lib/resources";
 
@@ -41,13 +41,13 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title: metadata.title,
       description: metadata.description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [shareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
       title: metadata.title,
       description: metadata.description,
-      images: ["/og-image.png"],
+      images: [shareImage(locale).url],
     },
   };
 }

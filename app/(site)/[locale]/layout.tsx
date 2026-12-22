@@ -6,7 +6,7 @@ import SmoothScroll from "@/components/ui/SmoothScroll";
 import CustomCursor from "@/components/ui/CustomCursor";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import CookieConsent from "@/components/privacy/CookieConsent";
-import { company } from "@/lib/site-content";
+import { company, shareImage } from "@/lib/site-content";
 import { getSiteSettings } from "@/lib/site-settings";
 import { fontVariables } from "@/lib/fonts";
 
@@ -81,26 +81,13 @@ export async function generateMetadata(
       description: dict.meta.shareDescription,
       locale: typedLocale === "pt" ? "pt_PT" : "en_US",
       alternateLocale: alternateLocale === "pt" ? "pt_PT" : "en_US",
-      images: [
-        {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "ATS Studio — web design, development and branding",
-        },
-        {
-          url: "/favicon2.png",
-          width: 192,
-          height: 192,
-          alt: "ATS Studio icon",
-        },
-      ],
+      images: [shareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
       title: dict.meta.shareTitle,
       description: dict.meta.shareDescription,
-      images: ["/og-image.png"],
+      images: [shareImage(locale).url],
     },
   };
 }
@@ -121,7 +108,7 @@ export default async function LocaleLayout(props: LayoutProps<"/[locale]">) {
     alternateName: "AT Studio",
     url: siteUrl,
     logo: `${siteUrl}/favicon2.png`,
-    image: `${siteUrl}/og-image.png`,
+    image: `${siteUrl}${shareImage(locale).url}`,
     founder: {
       "@type": "Person",
       name: company.founder,

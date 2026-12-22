@@ -31,6 +31,13 @@ type AboutPageContent = {
   techTitle: string;
 };
 
+export const shareImage = (locale: string) => ({
+  url: `/og-${locale === "en" ? "en" : "pt"}.png`,
+  width: 1200,
+  height: 630,
+  alt: locale === "en" ? "ATS Studio: websites, software and brands" : "ATS Studio: websites, software e marcas",
+});
+
 export const company = {
   name: "ATS Studio",
   legalName: "ATS Studio - Alexandre Terras Simões",

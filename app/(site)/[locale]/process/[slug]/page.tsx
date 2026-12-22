@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { hasLocale, getDictionary, locales, type Locale } from "@/lib/i18n";
+import { shareImage } from "@/lib/site-content";
 import {
   getProcessStep,
   getProcessSteps,
@@ -50,13 +51,13 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title,
       description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+      images: [shareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/og-image.png"],
+      images: [shareImage(locale).url],
     },
   };
 }

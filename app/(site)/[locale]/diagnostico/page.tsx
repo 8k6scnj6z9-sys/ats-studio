@@ -4,7 +4,7 @@ import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/sections/Footer";
 import DiagnosticForm from "@/components/diagnostico/DiagnosticForm";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { company } from "@/lib/site-content";
+import { company, shareImage } from "@/lib/site-content";
 import { getDictionary, hasLocale, locales, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -37,20 +37,13 @@ export async function generateMetadata(
       siteName: "ATS Studio",
       title: metadata.title,
       description: metadata.description,
-      images: [
-        {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "ATS Studio",
-        },
-      ],
+      images: [shareImage(locale)],
     },
     twitter: {
       card: "summary_large_image",
       title: metadata.title,
       description: metadata.description,
-      images: ["/og-image.png"],
+      images: [shareImage(locale).url],
     },
   };
 }
